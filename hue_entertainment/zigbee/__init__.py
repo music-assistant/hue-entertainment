@@ -2,7 +2,8 @@
 Hue Entertainment streaming over Zigbee, without a Hue bridge.
 
 Streams frames straight onto a Zigbee network run by Ziggurat (the Zigbee stack behind Home
-Assistant's ZHA), as an extra websocket client of ziggurat-server next to ZHA.
+Assistant's ZHA), as an extra websocket client of ziggurat-server next to ZHA, or by Zigbee2MQTT
+through its Hue entertainment extension.
 """
 
 from hue_entertainment.models import ZigbeeLight

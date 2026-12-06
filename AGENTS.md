@@ -63,3 +63,6 @@ Do **not** use Google-style (`Args:`) or bullet-style (`- param:`) docstrings.
   - `ziggurat.py` - minimal ziggurat-server websocket client; it can only send unicasts.
   - `frames.py` - pure ZCL encoders/decoders (Hue 0xFC01 entertainment, snapshot/restore).
   - `session.py` - `ZigbeeEntertainmentSession`: the same lifecycle facade over Zigbee.
+  - `zigbee2mqtt.py` - Zigbee2MQTT backend: extension URL and its list of Hue lights. The
+    extension itself (JavaScript, not part of this library) runs inside Zigbee2MQTT and serves
+    the Ziggurat subset the session uses; it lives in arno0392/zigbee2mqtt-hue-entertainment.

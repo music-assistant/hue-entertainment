@@ -56,3 +56,23 @@ class ZigbeeLight:
     nwk: int
     name: str = ""
     zone: int = 0
+
+
+@dataclass(frozen=True)
+class Zigbee2MqttLight:
+    """
+    A Hue light as the Zigbee2MQTT extension lists it.
+
+    :param ieee: IEEE address in the form the rest of the library uses,
+        e.g. ``"00:17:88:01:0c:bf:17:c8"``.
+    :param nwk: Current network (short) address.
+    :param name: Friendly name in Zigbee2MQTT, or the IEEE address when it has none.
+    :param model: Model id, e.g. ``"LST002"``; empty when unknown.
+    :param entertainment: True when the light supports Zigbee entertainment streaming.
+    """
+
+    ieee: str
+    nwk: int
+    name: str
+    model: str = ""
+    entertainment: bool = False
