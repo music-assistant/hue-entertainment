@@ -302,7 +302,8 @@ def entertainment_frame(tsn: int, counter: int, smoothing: int, records: Sequenc
     Encode an entertainment frame (cluster 0xFC01, command 0x01).
 
     :param tsn: Transaction sequence number.
-    :param counter: Frame counter; increment it for every frame of a stream.
+    :param counter: Frame counter; lights ignore a frame whose counter is not above the highest
+        they heard, also from another stream nearby.
     :param smoothing: Fade time towards the new colours, see :func:`smoothing_from_seconds`.
     :param records: Up to :data:`MAX_RECORDS` records from :func:`light_record` or
         :func:`segment_record`.
@@ -321,7 +322,7 @@ def entertainment_reset(tsn: int, counter: int) -> bytes:
     Sent to every light before streaming starts and again when it stops.
 
     :param tsn: Transaction sequence number.
-    :param counter: The stream's current frame counter.
+    :param counter: Frame counter; the frames that follow must be above it.
     """
     payload = struct.pack("<BBI", 0x00, 0x01, counter & 0xFFFFFFFF)
     return _hue_command(tsn, _CMD_ENTERTAINMENT_RESET, payload)

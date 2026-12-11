@@ -269,6 +269,29 @@ async def test_frames_only_go_to_proxy_and_merge_latest_values(
     assert counters[1] == counters[0] + 1
 
 
+async def test_session_started_next_to_a_stream_counts_above_it(
+    ziggurat: FakeZiggurat, make_session: SessionFactory
+) -> None:
+    """A second session resets and streams with counters above the first session's frames."""
+    a = ziggurat.add_light(_hue_light(0x3001, "00:17:88:01:00:00:00:31"))
+    b = ziggurat.add_light(_hue_light(0x3002, "00:17:88:01:00:00:00:32"))
+    first = make_session([_zigbee_light(a, 0)])
+    second = make_session([_zigbee_light(b, 0)])
+    await first.start()
+    first.send([RED])
+    assert await wait_until(lambda: len(ziggurat.frames) == 1)
+    first_frame = _frame_fields(ziggurat.frames[0])[0]
+
+    await second.start()
+    second.send([RED])
+    assert await wait_until(lambda: any(frame.nwk == b.nwk for frame in ziggurat.frames))
+
+    reset = next(req for req in _requests_to(ziggurat, b.nwk) if req.is_reset)
+    reset_counter = struct.unpack_from("<I", reset.zcl_payload, 2)[0]
+    second_frame = next(_frame_fields(f)[0] for f in ziggurat.frames if f.nwk == b.nwk)
+    assert first_frame < reset_counter < second_frame
+
+
 async def test_latest_frame_wins_with_one_frame_in_flight(
     ziggurat: FakeZiggurat, make_session: SessionFactory
 ) -> None:

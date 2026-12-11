@@ -90,6 +90,9 @@ _RESTORE_TRANSITION: Final[int] = 4  # tenths of a second
 _STOP_ATTEMPTS: Final[int] = 3
 _SMOOTHING_MAX_S: Final[float] = 0.1
 _SMOOTHING_EMA_WEIGHT: Final[float] = 0.2
+# Lights ignore a frame whose counter is not above the highest they heard, also from frames
+# relayed for another stream nearby, so all sessions in the process share one rising counter.
+_frame_counter = itertools.count(1)
 
 
 class LightsBusyError(Exception):
@@ -153,7 +156,6 @@ class ZigbeeEntertainmentSession:
         self._engaged = False
         self._sender_task: asyncio.Task[None] | None = None
         self._idle_task: asyncio.Task[None] | None = None
-        self._counter = 1
         self._interval = self._min_frame_interval
         self._last_send = 0.0
 
@@ -408,7 +410,7 @@ class ZigbeeEntertainmentSession:
 
     async def _reset_light(self, light: _Light) -> bool:
         """Send the entertainment reset that precedes a stream; return whether it was acked."""
-        asdu = entertainment_reset(self._client.next_tsn(), self._counter)
+        asdu = entertainment_reset(self._client.next_tsn(), next(_frame_counter))
         if await self._client.deliver(light.nwk, CLUSTER_ENTERTAINMENT, asdu, aps_ack=True):
             return True
         LOGGER.warning("%s did not acknowledge the entertainment start", light.label)
@@ -419,7 +421,7 @@ class ZigbeeEntertainmentSession:
         client = self._client
         try:
             for _attempt in range(_STOP_ATTEMPTS):
-                reset = entertainment_reset(client.next_tsn(), self._counter)
+                reset = entertainment_reset(client.next_tsn(), next(_frame_counter))
                 if await client.deliver(light.nwk, CLUSTER_ENTERTAINMENT, reset, aps_ack=True):
                     break
             else:
@@ -516,9 +518,8 @@ class ZigbeeEntertainmentSession:
                     if not self._streaming:
                         break
                     asdu = entertainment_frame(
-                        self._client.next_tsn(), self._counter, smoothing, chunk
+                        self._client.next_tsn(), next(_frame_counter), smoothing, chunk
                     )
-                    self._counter += 1
                     if not await self._client.deliver(
                         self._proxy.nwk, CLUSTER_ENTERTAINMENT, asdu, aps_ack=False
                     ):
