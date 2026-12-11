@@ -12,7 +12,13 @@ from .api import HueEntertainmentAPI
 from .color import ColorMode, Gamut, gamut_for_type
 from .discovery import DiscoveredBridge, discover_bridges
 from .dtls import HueDtlsStreamer
-from .models import EntertainmentArea, LightChannel, LightColorCommand, ZigbeeLight
+from .models import (
+    EntertainmentArea,
+    LightChannel,
+    LightColorCommand,
+    Zigbee2MqttLight,
+    ZigbeeLight,
+)
 from .session import EntertainmentSession
 from .zigbee import LightsBusyError, ZigbeeEntertainmentSession, ZigguratError
 
@@ -27,6 +33,7 @@ __all__ = [
     "LightChannel",
     "LightColorCommand",
     "LightsBusyError",
+    "Zigbee2MqttLight",
     "ZigbeeEntertainmentSession",
     "ZigbeeLight",
     "ZigguratError",
